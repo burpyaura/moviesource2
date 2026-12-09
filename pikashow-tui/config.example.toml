@@ -1,0 +1,22 @@
+# Example config for pikashow-tui.
+# Copy to ~/.config/pikashow-tui/config.toml or pass with --config.
+
+[api]
+base_url = "https://manoda.co/"
+demo = true
+timeout_secs = 20
+secret = "picashow-api-secret-2025"
+secret_alt = "picashow-api-secret-key"
+
+[api.endpoints]
+list = "/api/videos"
+search = "/api/videos/search?q={query}"
+detail = "/api/videos/{id}"
+stream = "/api/videos/{id}/stream"
+
+[player]
+command = "mpv"
+args = ["--force-window=yes"]
+
+[ui]
+accent = "cyan"
