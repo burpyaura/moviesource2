@@ -38,13 +38,13 @@ jobs:
 
       - name: Build
         working-directory: pikashow-tui
-        run: cargo ndk -t arm64-v8a -o ./jniLibs build --release
+        run: cargo ndk -t arm64-v8a build --release
 
       - name: Package
         run: |
           set -euo pipefail
           mkdir -p dist
-          cp pikashow-tui/jniLibs/arm64-v8a/pikashow-tui dist/pikashow-tui
+          cp pikashow-tui/target/aarch64-linux-android/release/pikashow-tui dist/pikashow-tui
           chmod +x dist/pikashow-tui
           tar -C dist -czf pikashow-tui_Android_arm64.tar.gz pikashow-tui
 
