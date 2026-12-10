@@ -30,18 +30,27 @@ sudo apt install mpv
 
 ## Termux (Android)
 
-`cd: pikashow-tui: No such file or directory` means you are not inside the
-cloned repo. Do this once:
+Install the prebuilt binary (no Rust, no build):
 
 ```bash
-pkg update -y && pkg install -y rust git mpv
+pkg install -y curl tar mpv
+curl -fsSL https://raw.githubusercontent.com/burpyaura/moviesource2/master/install.sh | bash
+pikashow-tui --demo
+```
+
+Build from source instead:
+
+```bash
+pkg install -y rust git mpv
 git clone https://github.com/burpyaura/moviesource2.git
 cd moviesource2/pikashow-tui
 cargo build                    # debug build: fast and light on a phone
 ./target/debug/pikashow-tui --demo
 ```
 
-Or from the repo root: `bash scripts/setup-termux.sh`.
+If `cargo build` fails with `crate 'std' required to be available in rlib
+format`, the toolchain is broken — see `scripts/doctor-termux.sh` in the repo
+and the fix in the root README.
 
 ## Keys
 

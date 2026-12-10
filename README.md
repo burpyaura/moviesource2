@@ -70,37 +70,43 @@ See [`pikashow-tui/README.md`](pikashow-tui/README.md) for keys and config.
 
 ## Run on Termux (Android)
 
-> **`cd: pikashow-tui: No such file or directory`?** You must clone the repo
-> first and `cd` into the **cloned folder**, then into `pikashow-tui/`. The
-> directory only exists inside the repo, not in your home folder.
-
-One-time setup:
+No build required — the installer downloads a prebuilt `arm64` binary from the
+latest GitHub release, verifies its SHA-256 checksum and installs it:
 
 ```bash
-pkg update -y
+pkg install -y curl tar mpv
+curl -fsSL https://raw.githubusercontent.com/burpyaura/moviesource2/master/install.sh | bash
+pikashow-tui --demo
+```
+
+Installer options: `--version <tag>`, `--dir <path>`, `--uninstall`,
+`--no-modify-path`, `--dry-run`.
+
+### Build from source (optional)
+
+```bash
 pkg install -y rust git mpv
-
 git clone https://github.com/burpyaura/moviesource2.git
-cd moviesource2            # <-- the cloned repo
-```
-
-Then build and run (note the `pikashow-tui/` subfolder):
-
-```bash
-cd pikashow-tui
-cargo build                # debug build: faster & lighter on a phone
-./target/debug/pikashow-tui --demo
-```
-
-Or let the helper script do all of it:
-
-```bash
 cd moviesource2
 bash scripts/setup-termux.sh
 ```
 
-On a phone prefer the **debug** build (`cargo build`). `--release` with LTO can
-be very slow and memory-heavy on Termux; use it only if you need max speed.
+> **`cd: pikashow-tui: No such file or directory`?** That folder only exists
+> inside the cloned repo (`moviesource2/pikashow-tui`), not in your home dir.
+
+> **Build error `crate 'std' required to be available in rlib format`?** That
+> is a broken/mismatched Rust toolchain (usually a leftover `~/.cargo` rustup
+> install shadowing Termux's `pkg` rust), not a code problem. Run
+> `bash scripts/doctor-termux.sh` to confirm, then:
+>
+> ```bash
+> rm -rf ~/.cargo ~/.rustup
+> pkg reinstall rust && hash -r
+> cd ~/moviesource2/pikashow-tui && cargo clean && cargo build
+> ```
+
+On a phone prefer the **debug** build (`cargo build`). `--release` with LTO is
+slow and memory-heavy on Termux.
 
 ## Commands
 

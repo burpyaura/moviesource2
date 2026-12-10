@@ -1,0 +1,119 @@
+name: release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  android-arm64:
+    name: Android arm64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Install Android NDK
+        run: |
+          NDK_VERSION=27.2.12479018
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$NDK_VERSION" >> "$GITHUB_ENV"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$NDK_VERSION" >/dev/null
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: pikashow-tui
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Build
+        working-directory: pikashow-tui
+        run: cargo ndk -t arm64-v8a -o ./jniLibs build --release
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp pikashow-tui/jniLibs/arm64-v8a/pikashow-tui dist/pikashow-tui
+          chmod +x dist/pikashow-tui
+          tar -C dist -czf pikashow-tui_Android_arm64.tar.gz pikashow-tui
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pikashow-tui-android-arm64
+          path: pikashow-tui_Android_arm64.tar.gz
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: pikashow-tui
+
+      - name: Build
+        working-directory: pikashow-tui
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: Package
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp "pikashow-tui/target/${{ matrix.target }}/release/pikashow-tui" dist/pikashow-tui
+          chmod +x dist/pikashow-tui
+          tar -C dist -czf "pikashow-tui_Linux_${{ matrix.arch }}.tar.gz" pikashow-tui
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pikashow-tui-linux-${{ matrix.arch }}
+          path: pikashow-tui_Linux_${{ matrix.arch }}.tar.gz
+
+  publish:
+    name: Publish release
+    needs: [android-arm64, linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd artifacts
+          ls -l
+          sha256sum *.tar.gz > SHA256SUMS
+          cat SHA256SUMS
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.tar.gz
+            artifacts/SHA256SUMS
+          generate_release_notes: true

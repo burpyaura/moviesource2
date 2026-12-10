@@ -19,36 +19,77 @@ sudo apt install mpv ffmpeg
 
 ## 1b. Termux / Android
 
-Getting `cd: pikashow-tui: No such file or directory` or `could not find
-Cargo.toml`? You are not inside the cloned repo. Clone it and enter the folder
-first:
+### Install prebuilt (recommended, no build)
+
+```bash
+pkg install -y curl tar mpv
+curl -fsSL https://raw.githubusercontent.com/burpyaura/moviesource2/master/install.sh | bash
+pikashow-tui --demo
+```
+
+Installer flags (pass after `bash -s --`):
+
+```bash
+curl -fsSL .../install.sh | bash -s -- --version v0.1.0
+curl -fsSL .../install.sh | bash -s -- --dir "$HOME/bin"
+curl -fsSL .../install.sh | bash -s -- --uninstall
+curl -fsSL .../install.sh | bash -s -- --dry-run
+```
+
+What it does: detects Termux/Linux + arch, resolves the latest release, downloads
+`pikashow-tui_Android_arm64.tar.gz`, verifies `SHA256SUMS`, installs to
+`$PREFIX/bin`, and adds it to `PATH`.
+
+### Build from source
 
 ```bash
 pkg update -y
-pkg install -y rust git mpv
-
+pkg install -y rust git mpv openssl
 git clone https://github.com/burpyaura/moviesource2.git
-cd moviesource2/pikashow-tui
-
-cargo build            # debug build (recommended on a phone)
-./target/debug/pikashow-tui --demo
-```
-
-One-shot helper (installs packages, builds, prints the run command):
-
-```bash
 cd moviesource2
 bash scripts/setup-termux.sh
 ```
 
-Notes:
+Or manually:
 
-- Use `cargo build` (debug) on Termux. `--release` enables LTO and is slow /
+```bash
+cd moviesource2/pikashow-tui
+cargo build                       # debug build (recommended on a phone)
+./target/debug/pikashow-tui --demo
+```
+
+### Troubleshooting
+
+`cd: pikashow-tui: No such file or directory` / `could not find Cargo.toml` —
+you are not inside the cloned repo. The folder is `moviesource2/pikashow-tui`.
+
+`error: crate 'std' required to be available in rlib format` (and the same for
+`core`, `alloc`, `libc`, …) — broken/mismatched Rust toolchain, usually a
+leftover rustup `~/.cargo` shadowing Termux's `pkg` rust. Diagnose then fix:
+
+```bash
+bash scripts/doctor-termux.sh
+
+rm -rf ~/.cargo ~/.rustup
+pkg reinstall rust && hash -r
+cd ~/moviesource2/pikashow-tui && cargo clean && cargo build
+```
+
+Other notes:
+
+- Use `cargo build` (debug) on Termux; `--release` enables LTO and is slow /
   memory-heavy on a phone.
 - Playback: `pkg install mpv`, then the TUI launches `mpv` with the stream URL.
 - If `rustls`/`ring` fails to compile, install `pkg install openssl` and switch
   the `reqwest` feature in `pikashow-tui/Cargo.toml` from `rustls-tls` to
   `native-tls`.
+
+### Releases
+
+Tagging `v*` (e.g. `git tag v0.1.0 && git push origin v0.1.0`) runs
+`.github/workflows/release.yml`, which builds Android arm64 + Linux x86_64/arm64
+binaries, generates `SHA256SUMS` and publishes a GitHub Release. The installer
+consumes those assets.
 
 ## 2. Web app (Next.js)
 
