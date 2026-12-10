@@ -68,6 +68,40 @@ cargo build --release
 
 See [`pikashow-tui/README.md`](pikashow-tui/README.md) for keys and config.
 
+## Run on Termux (Android)
+
+> **`cd: pikashow-tui: No such file or directory`?** You must clone the repo
+> first and `cd` into the **cloned folder**, then into `pikashow-tui/`. The
+> directory only exists inside the repo, not in your home folder.
+
+One-time setup:
+
+```bash
+pkg update -y
+pkg install -y rust git mpv
+
+git clone https://github.com/burpyaura/moviesource2.git
+cd moviesource2            # <-- the cloned repo
+```
+
+Then build and run (note the `pikashow-tui/` subfolder):
+
+```bash
+cd pikashow-tui
+cargo build                # debug build: faster & lighter on a phone
+./target/debug/pikashow-tui --demo
+```
+
+Or let the helper script do all of it:
+
+```bash
+cd moviesource2
+bash scripts/setup-termux.sh
+```
+
+On a phone prefer the **debug** build (`cargo build`). `--release` with LTO can
+be very slow and memory-heavy on Termux; use it only if you need max speed.
+
 ## Commands
 
 ### Web app (run from repo root)

@@ -28,6 +28,21 @@ Requires an external player for playback (`mpv` recommended):
 sudo apt install mpv
 ```
 
+## Termux (Android)
+
+`cd: pikashow-tui: No such file or directory` means you are not inside the
+cloned repo. Do this once:
+
+```bash
+pkg update -y && pkg install -y rust git mpv
+git clone https://github.com/burpyaura/moviesource2.git
+cd moviesource2/pikashow-tui
+cargo build                    # debug build: fast and light on a phone
+./target/debug/pikashow-tui --demo
+```
+
+Or from the repo root: `bash scripts/setup-termux.sh`.
+
 ## Keys
 
 | Key            | Action                    |

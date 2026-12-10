@@ -17,6 +17,39 @@ source "$HOME/.cargo/env"
 sudo apt install mpv ffmpeg
 ```
 
+## 1b. Termux / Android
+
+Getting `cd: pikashow-tui: No such file or directory` or `could not find
+Cargo.toml`? You are not inside the cloned repo. Clone it and enter the folder
+first:
+
+```bash
+pkg update -y
+pkg install -y rust git mpv
+
+git clone https://github.com/burpyaura/moviesource2.git
+cd moviesource2/pikashow-tui
+
+cargo build            # debug build (recommended on a phone)
+./target/debug/pikashow-tui --demo
+```
+
+One-shot helper (installs packages, builds, prints the run command):
+
+```bash
+cd moviesource2
+bash scripts/setup-termux.sh
+```
+
+Notes:
+
+- Use `cargo build` (debug) on Termux. `--release` enables LTO and is slow /
+  memory-heavy on a phone.
+- Playback: `pkg install mpv`, then the TUI launches `mpv` with the stream URL.
+- If `rustls`/`ring` fails to compile, install `pkg install openssl` and switch
+  the `reqwest` feature in `pikashow-tui/Cargo.toml` from `rustls-tls` to
+  `native-tls`.
+
 ## 2. Web app (Next.js)
 
 ```bash
