@@ -1,0 +1,50 @@
+[
+  {
+    "id": "bunny",
+    "title": "Big Buck Bunny",
+    "description": "A giant rabbit takes revenge on three bullying rodents. Open movie by the Blender Foundation.",
+    "duration": "9m 56s",
+    "year": "2008",
+    "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+  },
+  {
+    "id": "sintel",
+    "title": "Sintel",
+    "description": "A lonely young woman searches for the dragon she once nursed back to health.",
+    "duration": "14m 48s",
+    "year": "2010",
+    "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/Sintel.mp4"
+  },
+  {
+    "id": "elephants-dream",
+    "title": "Elephants Dream",
+    "description": "Two strangers explore a strange mechanical world. The first Blender open movie.",
+    "duration": "10m 53s",
+    "year": "2006",
+    "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
+  },
+  {
+    "id": "tears-of-steel",
+    "title": "Tears of Steel",
+    "description": "A team of scientists try to save the world from destructive robots.",
+    "duration": "12m 14s",
+    "year": "2012",
+    "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/TearsOfSteel.mp4"
+  },
+  {
+    "id": "escapes",
+    "title": "For Bigger Escapes",
+    "description": "Short sample clip used for player testing.",
+    "duration": "0m 15s",
+    "year": "2013",
+    "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+  },
+  {
+    "id": "blazes",
+    "title": "For Bigger Blazes",
+    "description": "Short sample clip used for player testing.",
+    "duration": "0m 15s",
+    "year": "2013",
+    "stream_url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+  }
+]

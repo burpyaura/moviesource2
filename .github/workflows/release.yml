@@ -94,9 +94,54 @@ jobs:
           name: pikashow-tui-linux-${{ matrix.arch }}
           path: pikashow-tui_Linux_${{ matrix.arch }}.tar.gz
 
+  android-apk:
+    name: Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager --install "platforms;android-34" "build-tools;34.0.0" >/dev/null
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/pikashow.jks"
+          fi
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/pikashow.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon --max-workers=2 assembleRelease
+
+      - name: Package
+        run: cp android/app/build/outputs/apk/release/app-release.apk pikashow-android.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pikashow-android-apk
+          path: pikashow-android.apk
+
   publish:
     name: Publish release
-    needs: [android-arm64, linux]
+    needs: [android-arm64, linux, android-apk]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -108,12 +153,13 @@ jobs:
         run: |
           cd artifacts
           ls -l
-          sha256sum *.tar.gz > SHA256SUMS
+          sha256sum *.tar.gz *.apk > SHA256SUMS
           cat SHA256SUMS
 
       - uses: softprops/action-gh-release@v2
         with:
           files: |
             artifacts/*.tar.gz
+            artifacts/*.apk
             artifacts/SHA256SUMS
           generate_release_notes: true

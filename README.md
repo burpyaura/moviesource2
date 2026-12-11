@@ -108,6 +108,45 @@ bash scripts/setup-termux.sh
 On a phone prefer the **debug** build (`cargo build`). `--release` with LTO is
 slow and memory-heavy on Termux.
 
+## Android app (APK)
+
+The repo also ships a native Android app (Java + Media3/ExoPlayer) with the same
+browse / search / play experience and the bundled demo catalog. It does **not**
+need Termux.
+
+**Download (no build):**
+
+1. Open the [latest release](https://github.com/burpyaura/moviesource2/releases/latest).
+2. Download `pikashow-android.apk`.
+3. Allow "Install unknown apps" for your browser/file manager and install.
+
+**Build with GitHub Actions:** the `android` workflow uploads
+`pikashow-android-apk` on every push that touches `android/` (or run it manually
+from **Actions → android → Run workflow**). Tagged `v*` releases attach
+`pikashow-android.apk` automatically.
+
+Add these repository secrets to sign with a stable key (otherwise the APK is
+signed with the debug key and updates need a reinstall):
+
+| Secret | Value |
+| --- | --- |
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 pikashow.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+
+**Build locally:**
+
+```bash
+cd android
+# Android SDK 34 + JDK 17 required; set ANDROID_HOME first
+./gradlew assembleRelease
+# -> app/build/outputs/apk/release/app-release.apk
+```
+
+The catalog lives in `android/app/src/main/assets/catalog.json` — edit it to
+change the demo videos.
+
 ## Commands
 
 ### Web app (run from repo root)

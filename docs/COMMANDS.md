@@ -88,8 +88,64 @@ Other notes:
 
 Tagging `v*` (e.g. `git tag v0.1.0 && git push origin v0.1.0`) runs
 `.github/workflows/release.yml`, which builds Android arm64 + Linux x86_64/arm64
-binaries, generates `SHA256SUMS` and publishes a GitHub Release. The installer
-consumes those assets.
+binaries plus the Android APK, generates `SHA256SUMS` and publishes a GitHub
+Release. The installer consumes the binary assets; the APK is attached as
+`pikashow-android.apk`.
+
+## 1c. Android APK
+
+The native app lives in `android/` (Java, minSdk 21, targetSdk 34, Media3
+ExoPlayer). It bundles the demo catalog and needs no Termux.
+
+### Download / CI build
+
+```bash
+# Latest release (sideload)
+# https://github.com/burpyaura/moviesource2/releases/latest -> pikashow-android.apk
+
+# Trigger a CI APK build (also runs on pushes touching android/)
+gh workflow run android.yml
+gh run list --workflow=android.yml
+gh run download <run-id> -n pikashow-android-apk
+```
+
+Artifacts are also downloadable from the Actions UI. Tagged `v*` pushes attach
+the APK to the release.
+
+### Build locally
+
+```bash
+export ANDROID_HOME="$HOME/android-sdk"   # SDK 34 + build-tools 34
+cd android
+./gradlew --no-daemon assembleRelease
+# -> app/build/outputs/apk/release/app-release.apk
+```
+
+### Signing
+
+`app/build.gradle` signs the release with a keystore when
+`ANDROID_KEYSTORE_FILE` is set, otherwise it falls back to the debug key.
+For stable CI signing add the secrets below; the workflows decode the keystore
+to `$RUNNER_TEMP/pikashow.jks`:
+
+```bash
+keytool -genkeypair -v -keystore pikashow.jks -alias pikashow \
+  -keyalg RSA -keysize 2048 -validity 10000
+base64 -w0 pikashow.jks   # -> ANDROID_KEYSTORE_BASE64
+```
+
+Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`,
+`ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+### Install the APK
+
+```bash
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+On a phone: allow "Install unknown apps" for the file manager, then open the
+`.apk`. If an update is rejected, uninstall the old build (the signing key
+changed).
 
 ## 2. Web app (Next.js)
 
